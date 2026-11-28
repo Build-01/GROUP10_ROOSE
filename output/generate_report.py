@@ -34,21 +34,48 @@ class Diagram(Flowable):
     def __init__(self,title,boxes,edges,width=170*mm,height=75*mm): super().__init__(); self.title=title; self.boxes=boxes; self.edges=edges; self.width=width; self.height=height
     def wrap(self,aw,ah): return min(self.width,aw),self.height
     def draw(self):
-        c=self.canv; W=self.width; H=self.height; c.setStrokeColor(GOLD); c.setLineWidth(.6); c.roundRect(0,0,W,H,4,stroke=1,fill=0)
+        import math
+        c=self.canv; W=self.width; H=self.height
+        c.setStrokeColor(GOLD); c.setLineWidth(.6); c.roundRect(0,0,W,H,4,stroke=1,fill=0)
         c.setFillColor(INK); c.setFont('Helvetica-Bold',9); c.drawString(7,H-13,self.title)
         coords={k:(x*W,y*H) for k,x,y,label in self.boxes}
-        for a,b,label in self.edges:
-            x1,y1=coords[a]; x2,y2=coords[b]; c.setStrokeColor(GOLD); c.setLineWidth(.8); c.line(x1,y1,x2,y2)
-            import math
-            ang=math.atan2(y2-y1,x2-x1); al=4
-            c.line(x2,y2,x2-al*math.cos(ang-.45),y2-al*math.sin(ang-.45)); c.line(x2,y2,x2-al*math.cos(ang+.45),y2-al*math.sin(ang+.45))
-            if label:
-                c.setFillColor(MUTED); c.setFont('Helvetica',6); c.drawCentredString((x1+x2)/2,(y1+y2)/2+3,label)
+        nodes={}
+        # Fit and wrap each label to the space between its neighboring nodes.
         for k,x,y,label in self.boxes:
-            xx,yy=coords[k]; lines=label.split('\n'); bw=max(24*mm,min(39*mm,max(stringWidth(z,'Helvetica',7) for z in lines)+10)); bh=max(12*mm,len(lines)*3.4*mm+5*mm)
-            c.setFillColor(PALE if k not in ('actor',) else WHITE); c.setStrokeColor(GOLD); c.roundRect(xx-bw/2,yy-bh/2,bw,bh,3,stroke=1,fill=1)
-            c.setFillColor(INK); c.setFont('Helvetica',7)
-            for i,line in enumerate(lines): c.drawCentredString(xx,yy+(len(lines)-1)*3.3/2-i*3.3-2.3,line)
+            xx,yy=coords[k]
+            neighbors=[abs(x-ox)*W for ok,ox,oy,_ in self.boxes if ok!=k and abs(y-oy)<.08 and abs(x-ox)>.001]
+            maxw=min(44*mm,(min(neighbors)-5*mm) if neighbors else 44*mm)
+            maxw=max(20*mm,maxw); textw=maxw-8*mm; lines=[]
+            for part in label.split('\n'):
+                words=part.split(); line=''
+                for word in words:
+                    candidate=(line+' '+word).strip()
+                    if line and stringWidth(candidate,'Helvetica',6.7)>textw:
+                        lines.append(line); line=word
+                    else: line=candidate
+                if line: lines.append(line)
+            bw=min(maxw,max(22*mm,max(stringWidth(z,'Helvetica',6.7) for z in lines)+8*mm))
+            bh=max(11*mm,len(lines)*8+8)
+            nodes[k]=(xx,yy,bw,bh,lines)
+        # Draw connectors first, clipped to box edges. Keep labels inside nodes only.
+        for a,b,_label in self.edges:
+            x1,y1,w1,h1,_=nodes[a]; x2,y2,w2,h2,_=nodes[b]
+            dx=x2-x1; dy=y2-y1; length=max(1,(dx*dx+dy*dy)**.5)
+            ux,uy=dx/length,dy/length
+            r1=min((w1/2)/max(abs(ux),.001),(h1/2)/max(abs(uy),.001))
+            r2=min((w2/2)/max(abs(ux),.001),(h2/2)/max(abs(uy),.001))
+            sx,sy=x1+ux*r1,y1+uy*r1; ex,ey=x2-ux*r2,y2-uy*r2
+            c.setStrokeColor(GOLD); c.setLineWidth(.8); c.line(sx,sy,ex,ey)
+            ang=math.atan2(ey-sy,ex-sx); al=4
+            c.line(ex,ey,ex-al*math.cos(ang-.45),ey-al*math.sin(ang-.45))
+            c.line(ex,ey,ex-al*math.cos(ang+.45),ey-al*math.sin(ang+.45))
+        for k,_x,_y,_label in self.boxes:
+            xx,yy,bw,bh,lines=nodes[k]
+            c.setFillColor(PALE if k!='actor' else WHITE); c.setStrokeColor(GOLD)
+            c.roundRect(xx-bw/2,yy-bh/2,bw,bh,3,stroke=1,fill=1)
+            c.setFillColor(INK); c.setFont('Helvetica',6.7)
+            for i,line in enumerate(lines):
+                c.drawCentredString(xx,yy+(len(lines)-1)*8/2-i*8-2.3,line)
 
 def frame(c,d):
     c.saveState()
