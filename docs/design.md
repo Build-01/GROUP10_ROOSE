@@ -213,7 +213,7 @@ flowchart TD
 
 `DashboardSummary` is a read-time aggregate of persisted rooms and reservations. It is rebuilt whenever staff open or refresh the dashboard; there is no separate cached dashboard record to become stale.
 
-The first run creates the initial staff account. Passwords are hashed with PBKDF2-SHA256 and a random per-account salt. Room assignments and the fourth category's name/rate remain group-confirmation items.
+The first run creates the initial staff account. Passwords are hashed with PBKDF2-SHA256 and a random per-account salt. The current seed configures three Family Suite rooms at ₦220,000/night and capacity four. The supplied project overview does not specify this fourth category or rate; treat it as a development assumption until the group or instructor approves it.
 
 ## 7. Check-in and check-out activity
 

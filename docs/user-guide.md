@@ -2,7 +2,7 @@
 
 ## First use
 
-1. Start the app on Windows with .NET 9 installed.
+1. For the self-contained Windows x64 ZIP package, extract the full ZIP and run `RooseHotel.App.exe`; a separate .NET runtime installation is not required. For source development, install the .NET 9 SDK.
 2. On first launch, create the initial authorized staff account. Choose a private password and keep it with the staff member; no default password is shipped or printed in this guide.
 3. Sign in to open the dashboard. Close the app when finished, especially on a shared workstation.
 
@@ -22,4 +22,4 @@ The local SQLite file is `%LOCALAPPDATA%\RooseHotel\roosehotel.db`. Treat this a
 
 ## Project assumptions to confirm
 
-The supplied overview names 30 rooms and four categories but specifies only Standard (₦80,000), Deluxe (₦120,000), and Executive Suite (₦180,000). The current Family Suite category at ₦220,000 is a development assumption and must be confirmed by the group before presenting it as an agreed hotel rate.
+The application seed uses Family Suite at ₦220,000/night with capacity four (three seeded rooms). The supplied overview does not define the fourth category or rate. Treat this as the configured development value, not an approved hotel tariff, until the group or instructor confirms it.

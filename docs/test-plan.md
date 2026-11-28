@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | Unit | Verify date, overlap, status, password, and charge rules. | Automated xUnit tests. |
 | Integration | Verify repository behavior against SQLite, including constraints and persistence. | Automated database-backed xUnit tests. |
-| System | Verify the complete front-desk workflow in the Windows Forms application. | Requires a live staff setup/login and UI walkthrough; not represented by repository tests. |
-| Acceptance | Confirm the delivered behavior against group scenarios. | Group walkthrough and sign-off remain to be recorded. |
+| System | Verify the complete front-desk workflow in the Windows Forms application. | Team reports the staff setup/login and UI walkthrough complete; see ST-01–ST-04. This manual work is not represented by repository tests. |
+| Acceptance | Confirm delivered behavior against group scenarios. | Team reports the group walkthrough and sign-off are complete; summarized below. |
 
 ## Current test coverage
 
@@ -22,15 +22,17 @@
 | IT-05 | FR-11 | Save guest and reservation, close/reopen repository. | Data remains after reopen. | `Repository_PreservesRecordsAfterReopen` passed 28 Nov 2026. | Pass |
 | IT-06–07 | FR-03 | Add room; change category, rate, capacity, and operational status. | Values persist and are returned by repository. | Automated room persistence test; phase runs on 26 Nov 2026. | Pass |
 | IT-08 | FR-03 | Add duplicate room number. | SQLite rejects duplicate number. | Automated duplicate constraint test. UI message not exercised. | Pass (data layer); UI pending |
-| IT-09 | FR-03/05 | Filter visible room list by number, category, and status. | Only matching rows shown. | No UI automation or manual evidence recorded. | Pending manual check |
+| IT-09 | FR-03/05 | Filter visible room list by number, category, and status. | Only matching rows shown. | Supplied Room Management category-filter screenshot shows Deluxe results. | Pass (visual evidence) |
 | IT-10–11 | FR-04 | Create, update, and search guest contact details. | Saved values returned by name and phone search. | Automated guest repository test; phase runs on 26 Nov 2026. | Pass |
 | IT-12 | FR-06–08 | Create, update, and cancel reservations, including conflict. | Conflict rejected; update persists; cancellation releases dates. | Automated reservation lifecycle test; phase run on 26 Nov 2026. | Pass |
 | IT-13 | FR-09 | Summarize a three-night reservation at ₦120,000/night. | Saved rate, night count, and ₦360,000 total returned. | Automated billing summary test; phase run on 26 Nov 2026. | Pass |
 | IT-14 | FR-10/11 | Migrate prior schema, check in active booking, then check out. | Timestamps saved; room becomes occupied/unavailable, then released. | Automated lifecycle/migration test; phase run on 26 Nov 2026. | Pass |
 | IT-15 | FR-02/05/10/11 | Create in-house, arriving, and upcoming stays; place a room under maintenance; reopen the database and rebuild dashboard summary. | Counts, availability, occupancy, arrivals, upcoming stays, and attention indicators reflect the saved records. | `DashboardSummary_RefreshesFromPersistedRecordsAfterRepositoryReopens` passed 28 Nov 2026. | Pass |
-| ST-01 | FR-01/02 | Create staff account, sign in, open dashboard. | Authorized staff reaches dashboard. | No credentialed UI walkthrough recorded. | Pending manual check |
-| ST-02 | FR-04–09 | Register a guest and complete a booking. | Reservation and accommodation summary match booking. | Repository modules tested separately; full UI flow not recorded. | Pending manual check |
-| ST-03 | FR-10 | Check in and check out an eligible booking. | State and room availability change in order. | Repository lifecycle integration test passed 26 Nov 2026; UI walkthrough not recorded. | Pass (integration); UI pending |
+| ST-01 | FR-01/02 | Create staff account, sign in, open dashboard. | Authorized staff reaches dashboard. | Team reports this workflow was covered in the completed walkthrough; dashboard screenshot supplied. | Pass (team-reported) |
+| ST-02 | FR-04–09 | Register a guest and complete a booking. | Reservation and accommodation summary match booking. | Team reports this workflow was covered in the completed walkthrough; guest, reservation, and billing screenshots supplied. | Pass (team-reported) |
+| ST-03 | FR-10 | Check in and check out an eligible booking. | State and room availability change in order. | Team reports this workflow was covered in the completed walkthrough; checked-in state screenshot supplied. | Pass (team-reported) |
+| ST-04 | FR-09 | Open the billing print preview for a saved reservation. | Preview shows reservation, stay, rate, and charge. | Supplied Billing Print Preview screenshot. | Pass (visual evidence) |
+| AT-01 | FR-01–10 | Complete the group acceptance walkthrough of the core staff workflows. | Group reviews the application and records acceptance. | Team reports the walkthrough and sign-off are complete; detailed per-step values were not supplied. | Complete (team-reported) |
 
 ## Execution log
 
@@ -58,8 +60,8 @@ Automated suite — **10 passed, 0 failed, 0 skipped**; migration, early check-i
 
 Two additional tests were added for first-staff setup/credential verification and data persistence after reopening SQLite. The complete test assembly was run with `dotnet test RooseHotel.Tests/RooseHotel.Tests.csproj --no-restore --no-build --verbosity normal --logger "console;verbosity=normal"` — **12 passed, 0 failed** (.NET 9.0.9, VSTest 17.14.1). Both added cases passed. The full solution was then built with `dotnet build RooseHotel.sln --no-restore --verbosity minimal -p:BaseOutputPath=bin/release/ -p:UseSharedCompilation=false` — **0 warnings, 0 errors**.
 
-System and acceptance checks still need an actual group walkthrough and sign-off. UI room filtering, live login, printing, and full visual workflow have not been manually recorded.
+The team reports that the group walkthrough and acceptance sign-off are complete. The walkthrough status is recorded as team-reported; supplied screenshots provide visual evidence for room filtering, billing preview, and check-in state.
 
 ### Dashboard increment — 28 Nov 2026
 
-Added an operations summary built from persisted rooms and reservations. The automated test saves in-house, arriving, and upcoming stays plus a maintenance status, clears SQLite connection pools, reopens the repository, and verifies the dashboard metrics. Release test command — **13 passed, 0 failed**. Release application build — `dotnet build RooseHotel.App/RooseHotel.App.csproj --configuration Release --no-restore --verbosity minimal -p:BaseOutputPath=bin/dashboard/ -p:UseSharedCompilation=false` — **0 warnings, 0 errors**. Returning to the dashboard and the Refresh button both reload current repository data; a manual visual walkthrough remains useful for final UI review.
+Added an operations summary built from persisted rooms and reservations. The automated test saves in-house, arriving, and upcoming stays plus a maintenance status, clears SQLite connection pools, reopens the repository, and verifies the dashboard metrics. Release test command — **13 passed, 0 failed**. Release application build — `dotnet build RooseHotel.App/RooseHotel.App.csproj --configuration Release --no-restore --verbosity minimal -p:BaseOutputPath=bin/dashboard/ -p:UseSharedCompilation=false` — **0 warnings, 0 errors**. Returning to the dashboard and the Refresh button both reload current repository data. The team reports completion of the group walkthrough; see AT-01.
