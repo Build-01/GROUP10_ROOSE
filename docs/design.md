@@ -18,34 +18,50 @@ flowchart LR
     Data --> DB
 ```
 
-## 2. Use-case model
+## 2. UML use-case model
 
-```mermaid
-flowchart LR
-    Staff[Reception staff]
-    subgraph System[ROOSE Hotel Reservation System]
-      Login((Sign in))
-      Dashboard((View dashboard))
-      Rooms((Manage rooms))
-      Guests((Register and search guests))
-      Availability((Search availability))
-      Reservations((Manage reservations))
-      Billing((View accommodation charges))
-      Stay((Check in / check out))
-    end
-    Staff --> Login
-    Staff --> Dashboard
-    Staff --> Rooms
-    Staff --> Guests
-    Staff --> Availability
-    Staff --> Reservations
-    Staff --> Billing
-    Staff --> Stay
-    Reservations -. requires .-> Guests
-    Reservations -. selects .-> Availability
-    Stay -. retrieves .-> Reservations
-    Billing -. summarizes .-> Reservations
+This is a UML use-case diagram. The only actor in the current scope is authorized reception staff: guests have no login or self-service interface. System persistence (FR-11) is an internal quality requirement, not a user-initiated use case.
+
+```plantuml
+@startuml
+left to right direction
+skinparam monochrome true
+actor "Reception Staff" as Staff
+rectangle "ROOSE Hotel Reservation System" {
+  usecase "Create Initial Staff Account" as Setup
+  usecase "Sign In" as Login
+  usecase "View Operations Dashboard" as Dashboard
+  usecase "Manage Rooms" as Rooms
+  usecase "Manage Guest Records" as Guests
+  usecase "Search Room Availability" as Availability
+  usecase "Create Reservation" as CreateReservation
+  usecase "View Reservation" as ViewReservation
+  usecase "Modify Reservation" as ModifyReservation
+  usecase "Cancel Reservation" as CancelReservation
+  usecase "View Accommodation Charges" as Charges
+  usecase "Print Billing Summary" as PrintSummary
+  usecase "Check In Guest" as CheckIn
+  usecase "Check Out Guest" as CheckOut
+}
+Staff -- Setup
+Staff -- Login
+Staff -- Dashboard
+Staff -- Rooms
+Staff -- Guests
+Staff -- Availability
+Staff -- CreateReservation
+Staff -- ViewReservation
+Staff -- ModifyReservation
+Staff -- CancelReservation
+Staff -- Charges
+Staff -- PrintSummary
+Staff -- CheckIn
+Staff -- CheckOut
+CreateReservation ..> Availability : <<include>>
+@enduml
 ```
+
+The diagram covers FR-01 through FR-10. FR-11 is persistence across application restarts and is verified as a system behavior, rather than a separate staff action. “Manage Guest Records” includes registration, search, and contact updates (FR-04); reservation view, modify, and cancel are shown as separate use cases (FR-08).
 
 ## 3. Core class model
 

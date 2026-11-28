@@ -77,6 +77,55 @@ class Diagram(Flowable):
             for i,line in enumerate(lines):
                 c.drawCentredString(xx,yy+(len(lines)-1)*8/2-i*8-2.3,line)
 
+class UMLUseCaseDiagram(Flowable):
+    """A standard UML use-case view: stick actor, system boundary, use-case ellipses."""
+    cases=[
+        'Create Initial Staff Account', 'Sign In', 'View Operations Dashboard',
+        'Manage Rooms', 'Manage Guest Records', 'Search Room Availability',
+        'Create Reservation', 'View Reservation', 'Modify Reservation',
+        'Cancel Reservation', 'View Accommodation Charges', 'Print Billing Summary',
+        'Check In Guest', 'Check Out Guest'
+    ]
+    def __init__(self,width=164*mm,height=154*mm): super().__init__(); self.width=width; self.height=height
+    def wrap(self,aw,ah): return min(self.width,aw),self.height
+    def draw(self):
+        c=self.canv; W=self.width; H=self.height
+        bx=34*mm; by=7*mm; bw=W-bx-4*mm; bh=H-15*mm
+        c.setStrokeColor(GOLD); c.setLineWidth(1); c.rect(bx,by,bw,bh,stroke=1,fill=0)
+        c.setFillColor(INK); c.setFont('Helvetica-Bold',8); c.drawString(bx+4*mm,by+bh-5*mm,'ROOSE Hotel Reservation System')
+        cx=bx+bw*.59; top=by+bh-14*mm; bottom=by+8*mm
+        gap=(top-bottom)/(len(self.cases)-1); ew=93*mm; eh=7.5*mm
+        centers=[]
+        for i,name in enumerate(self.cases):
+            cy=top-i*gap; centers.append((cx-ew/2,cy))
+        # Actor-to-use-case associations are solid, unadorned UML associations.
+        ax=16*mm; ay=by+bh/2
+        c.setStrokeColor(INK); c.setLineWidth(.65)
+        for (left,cy) in centers:
+            c.line(ax+2.2*mm,ay,left,cy)
+        # Single actor: reception staff. Guests do not access the staff system.
+        c.setStrokeColor(INK); c.setLineWidth(1)
+        heady=ay+5*mm; c.circle(ax,heady,2*mm,stroke=1,fill=0)
+        c.line(ax,heady-2*mm,ax,ay-3*mm); c.line(ax-3*mm,ay+1*mm,ax+3*mm,ay+1*mm)
+        c.line(ax,ay-3*mm,ax-2.5*mm,ay-7*mm); c.line(ax,ay-3*mm,ax+2.5*mm,ay-7*mm)
+        c.setFillColor(INK); c.setFont('Helvetica',7); c.drawCentredString(ax,ay-11*mm,'Reception Staff')
+        # Use cases are ellipses; labels remain inside the system boundary.
+        for (left,cy),name in zip(centers,self.cases):
+            c.setFillColor(WHITE); c.setStrokeColor(GOLD); c.setLineWidth(.8)
+            c.ellipse(left,cy-eh/2,left+ew,cy+eh/2,stroke=1,fill=1)
+            c.setFillColor(INK); c.setFont('Helvetica',7.2); c.drawCentredString(cx,cy-2.4,name)
+        # UML include dependency: creating a booking uses availability search.
+        idx_create=self.cases.index('Create Reservation'); idx_search=self.cases.index('Search Room Availability')
+        x1=cx+ew/2; y1=centers[idx_create][1]
+        x2=cx+ew/2; y2=centers[idx_search][1]
+        route=bx+bw-3*mm
+        c.saveState(); c.setStrokeColor(MUTED); c.setDash(3,2); c.setLineWidth(.7)
+        c.line(x1,y1,route,y1); c.line(route,y1,route,y2); c.line(route,y2,x2,y2)
+        c.restoreState()
+        # Open arrowhead directed into the included use case.
+        c.setStrokeColor(MUTED); c.line(x2,y2,x2+3*mm,y2+1.5*mm); c.line(x2,y2,x2+3*mm,y2-1.5*mm)
+        c.setFillColor(INK); c.setFont('Helvetica-Oblique',6.2); c.drawCentredString(route-10*mm,(y1+y2)/2-2,'<<include>>')
+
 def frame(c,d):
     c.saveState()
     if d.page>1:
@@ -105,7 +154,9 @@ st += [tbl(nfr,[35*mm,129*mm]),P('Key scenarios','H2x'),P('<b>SC-01 Find and res
 
 st += [P('3. Incremental Development Lifecycle','H1x'),P('The team selected the Incremental Development Model. Each increment takes requirements through design, implementation, verification, and review before work proceeds to the next feature area. The records below summarize scope and available completion evidence.'),tbl([['Increment','Scope and evidence'],['0. Planning baseline','Scope, SRS, architecture, UML models, roles, schedule, and risks documented.'],['1. Foundation','Solution, local database initialization, first staff setup/sign-in, and dashboard.'],['2. Room management','30-room seed, room details, add/edit/search/filter; repository tests passed.'],['3. Guest management','Guest registration, search, and contact editing; build and automated tests passed.'],['4. Reservations','Availability, create/edit/cancel, date validation, and conflict checks; automated tests passed.'],['5. Accommodation billing','Night count, saved room rate, total, and print summary; automated calculation test passed.'],['6. Check-in/out','Eligibility, arrival/departure timestamps, occupancy, and availability integration; lifecycle tests passed.'],['7. Release evidence','Report, screenshots, repository, test log, and demonstration link collected. Group acceptance sign-off remains outstanding.'],['8. Dashboard refinement','Persisted room and reservation operational metrics plus refresh; automated test passed.']],[38*mm,126*mm]),P('Team roles','H2x'),tbl([['Member','Role'],['Ruth Ben-Osagie','C# Developer; System Modeller'],['Julius-Imoisi Obehi','Project Manager; Requirements Analyst'],['Evbuomwan Osasogie (Osaso)','QA Tester']],[70*mm,94*mm]),P('Version control','H2x'),P('The source repository and its commit history are available at <link href="https://github.com/Build-01/GROUP10_ROOSE" color="#8E692E">the Group 10 GitHub repository</link>. Contributions should be attributed to the actual contributor recorded by Git.'),PageBreak()]
 
-st += [P('4. System and Design Diagrams','H1x'),P('The diagrams summarize the implemented desktop architecture and the main reservation workflow.'),P('System architecture','H2x'),Diagram('Three-layer application and local persistence',[('staff',.09,.48,'Reception\nstaff'),('ui',.29,.48,'Windows Forms\nRooseHotel.App'),('core',.51,.48,'Core models\nand rules'),('data',.72,.48,'Data repository\nADO.NET'),('db',.91,.48,'SQLite\nlocal database')],[('staff','ui',''),('ui','core',''),('ui','data',''),('data','db','')],height=58*mm),P('Use case diagram','H2x'),Diagram('Staff-facing system features',[('actor',.10,.48,'Reception\nstaff'),('auth',.31,.78,'Sign in'),('dash',.53,.78,'View dashboard'),('rooms',.75,.78,'Manage rooms'),('guest',.31,.50,'Manage guests'),('avail',.53,.50,'Search availability'),('res',.75,.50,'Manage reservations'),('bill',.42,.22,'View charges'),('stay',.72,.22,'Check in / out')],[('actor','auth',''),('actor','dash',''),('actor','rooms',''),('actor','guest',''),('actor','avail',''),('actor','res',''),('actor','bill',''),('actor','stay','')],height=85*mm),PageBreak()]
+st += [P('4. System and Design Diagrams','H1x'),P('The diagrams use standard UML notation for the use-case model and show the implemented architecture and reservation workflow.'),P('System architecture','H2x'),Diagram('Three-layer application and local persistence',[('staff',.09,.48,'Reception\nstaff'),('ui',.29,.48,'Windows Forms\nRooseHotel.App'),('core',.51,.48,'Core models\nand rules'),('data',.72,.48,'Data repository\nADO.NET'),('db',.91,.48,'SQLite\nlocal database')],[('staff','ui',''),('ui','core',''),('ui','data',''),('data','db','')],height=58*mm),PageBreak()]
+
+st += [P('4.1 UML Use-Case Diagram','H1x'),P('Reception Staff is the only system actor in this release. Guests are managed as records by staff and do not sign in. The dashed include relationship shows that creating a reservation uses the room-availability search.'),UMLUseCaseDiagram(),PageBreak()]
 
 st += [P('Class diagram','H2x'),Diagram('Core entities and relationships',[('guest',.18,.66,'Guest\nId, name, phone, email'),('res',.49,.66,'Reservation\nGuestId, RoomId, dates, status'),('room',.81,.66,'Room\nnumber, category, rate, capacity'),('staff',.18,.25,'StaffAccount\nusername, salt, hash'),('rules',.49,.25,'ReservationRules\ndates, overlap, charge'),('summary',.81,.25,'DashboardSummary\nrooms, occupancy, arrivals')],[('guest','res','1 to many'),('room','res','1 to many'),('res','rules','validated by'),('room','summary','aggregated'),('res','summary','aggregated')],height=81*mm),P('Sequence diagram: room booking','H2x'),Diagram('Availability search and safe reservation save',[('staff',.10,.72,'Staff'),('ui',.31,.72,'Windows Forms'),('rules',.52,.72,'Core rules'),('repo',.72,.72,'Repository'),('db',.91,.72,'SQLite'),('request',.31,.25,'Enter dates\nand guest'),('check',.58,.25,'Validate / recheck\nroom overlap'),('save',.84,.25,'Save or reject\nreservation')],[('staff','ui',''),('ui','rules','validate'),('ui','repo','search'),('repo','db','read'),('staff','request','select'),('repo','check','transaction'),('check','save','valid?')],height=78*mm),PageBreak()]
 
